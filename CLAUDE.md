@@ -13,8 +13,9 @@
 
 - `state/now`: `game, current, blocked, lines{hello,current,blocked,offer}, fantasy{hello,current,blocked,offer}, sample, updatedAt`
 - `state/settings`: 사용자가 "설정" 탭에서 바꾼다. `theme`(space|fantasy, 없으면 space), `names{space,fantasy}`(비서 이름, 비어 있으면 둘 다 "제미나이"), `persona{space,fantasy}`(테마별 캐릭터 설정 글), `count` (보여줄 퀘스트 개수, 1~6, 기본 3. 사용자가 창에서 바꾼다)
-- `quests/{id}`: `rank, title, why, first, done, size(10|30|60), stage, status(offered|active|finished|dropped), say, ok, note, verified, detail, images[{url,label,alt,wide}], mine, text, updatedAt`
+- `quests/{id}`: `rank, title, why, first, go, done, size(10|30|60), stage, status(offered|active|finished|dropped), say, ok, note, verified, detail, images[{url,label,alt,wide}], mine, text, updatedAt`
   - `mine: true`는 사용자가 직접 만든 퀘스트. 개수 제한에 넣지 않고, 마음대로 고치거나 지우지 않는다.
+  - `go`: 답을 비우고 "보내기"만 눌렀을 때 사용자의 말로 전해지는 한 문장(예: "시작 알림 붙여 줘"). **새 과제에는 반드시 쓴다.** 보내면 바로 시작할 수 있는 구체적인 부탁이어야 하고, 고를 것이 있으면 추천안을 넣는다("추천한 3번으로 해 줘"). 삭제, 공개, 결제처럼 되돌리기 어려운 일은 `go`에 넣지 않고 안전한 쪽을 넣는다. `first`에는 "그냥 보내기"로도 된다는 것을 전제로 쓴다. 없으면 "이 과제, 추천하는 대로 진행해 줘"가 전해진다.
   - `detail`: `{say, text, steps[], tip, question, updatedAt}`
 - `requests/{id}`: `kind(explain|refill|order), quest, text, about, count, status(waiting|working|asking|done|cancelled), sent, at, reply, images, source, wantDoc, doc, steps[{text,at}]`
   - `kind: "order"`인 문서가 창의 "기록실 > 지시 기록"에 나온다. `wantDoc: true`면 문서도 만든다. `doc`에는 만든 문서의 id를 적는다. `source: "terminal"`은 터미널에서 한 지시, 없으면 창에서 한 지시. 기록이므로 지우지 않는다.
