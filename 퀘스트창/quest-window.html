@@ -383,7 +383,7 @@ function body(){
     <div class="acts">${btn('again','그만둘래',true)}${btn('orderquest','내 퀘스트로 추가',true)}${btn('ordersend','클로드 코드에 시키기')}</div>`;
   const o=ui.view==='order'&&order();
   if(o)return err+`<div class="info"><h3>내 지시</h3>${o.about?`<p class="muted">${o.quest?'퀘스트':'브리핑'}에 답한 말: ${esc(o.about)}</p>`:''}<p class="words">${esc(o.text)}</p>${o.reply?`<div class="exp"><p>${esc(tone(o.reply))}</p>${pics(o.images)}</div>`:''}${docBtn(o)}${late(o)?`<p class="muted">터미널에 <code>${PHRASE}</code>라고 입력하면 이어서 처리해요.</p>`:''}</div>
-    <div class="acts">${o.status==='waiting'?btn('ordercancel','지시 취소',true):o.status==='done'?btn('openlog','기록실에서 보기',true):''}${btn('compose','다른 것도 시킬래',o.status==='done')}${o.status==='done'?btn('again','새 브리핑 듣기'):''}</div>`;
+    <div class="acts">${o.status==='waiting'?btn('ordercancel','지시 취소',true):o.status==='done'?btn('openlog','기록실에서 보기',true):''}${o.status==='done'?btn('again','브리핑 보기',true)+btn('compose','새로운 일 시키기'):btn('compose','다른 것도 시킬래')}</div>`;
   const q=ui.view==='quest'&&byId(ui.id);
   if(!q||ui.mood==='drop'){
     if(!now&&!quests.length)return err;
