@@ -16,7 +16,7 @@
 - `quests/{id}`: `rank, title, why, first, done, size(10|30|60), stage, status(offered|active|finished|dropped), say, ok, note, verified, detail, images[{url,label,alt,wide}], mine, text, updatedAt`
   - `mine: true`는 사용자가 직접 만든 퀘스트. 개수 제한에 넣지 않고, 마음대로 고치거나 지우지 않는다.
   - `detail`: `{say, text, steps[], tip, question, updatedAt}`
-- `requests/{id}`: `kind(explain|refill|order), quest, text, about, count, status(waiting|working|asking|done|cancelled), sent, at, reply, images, source, wantDoc, doc`
+- `requests/{id}`: `kind(explain|refill|order), quest, text, about, count, status(waiting|working|asking|done|cancelled), sent, at, reply, images, source, wantDoc, doc, steps[{text,at}]`
   - `kind: "order"`인 문서가 창의 "기록실 > 지시 기록"에 나온다. `wantDoc: true`면 문서도 만든다. `doc`에는 만든 문서의 id를 적는다. `source: "terminal"`은 터미널에서 한 지시, 없으면 창에서 한 지시. 기록이므로 지우지 않는다.
 - `docs/{id}`: `title, summary(한 줄), at, request(요청 id), pose, look(space|fantasy, 선택. 넣으면 테마와 상관없이 표지와 그림이 그 모습으로 고정), intro(비서의 첫인사), blocks[]`. "문서" 탭에 가장 최근 것이 열리고, "지난 문서 보기"를 누르면 표지 책장이 나온다(평소에는 숨김, 많아지면 화살표로 넘김). 표지 그림은 `pose`를 쓰므로 문서마다 다르게 고른다. "기록실 > 지난 문서"에서도 볼 수 있다. 지난 문서는 지우거나 덮어쓰지 않는다.
   - 블록: `{type:"say",pose,text}` 비서가 말함, `{type:"h",text}` 소제목, `{type:"p",text}`, `{type:"list",items[],ordered}`, `{type:"table",head[],rows[{cells[]}]}`, `{type:"images",images[]}`
@@ -43,6 +43,7 @@
   - 이전 `offered` 퀘스트는 `dropped`로 바꾸고, `state/settings.count`개를 새로 올린다. 여전히 필요한 일이면 새 상황에 맞게 고쳐 다시 올린다.
   - `active`인 퀘스트와 `mine` 퀘스트는 그대로 둔다. `active`는 개수에 포함한다.
   - 요청을 `done`으로 바꾸는 것과 같은 batch로 한꺼번에 쓴다. 설명 요청(`explain`)이나 질문만 받았을 때는 새로 뽑지 않는다.
+- **진행 표시**: 1분 넘게 걸릴 것 같은 지시는 요청 문서의 `steps[{text, at}]`에 단계를 적는다. 시작할 때 `working`과 함께 첫 단계를 쓰고, 다음 단계로 넘어갈 때마다 배열 끝에 하나씩 더한다(마지막 것이 지금 하는 일로 보인다). 전체 3~5단계, `text`는 "폰 화면 확인하기"처럼 짧고 쉬운 말, `at`은 그 단계를 시작한 실제 시각. 남은 단계 수나 퍼센트는 적지 않는다. 한 단계가 10분을 넘기면 창이 멈춘 것으로 보므로, 오래 걸리는 단계는 나눠 적는다. 금방 끝나는 일에는 쓰지 않는다. 터미널에서 받은 긴 지시도 시작할 때 `requests/term-{번호}`를 `working`으로 만들어 같은 방법으로 보여준다.
 - **문서**: `wantDoc`이 `true`이거나 터미널에서 문서로 달라고 했을 때만 만든다. 짧은 `reply`와 브리핑은 그대로 쓰고, 문서는 따로 쓴다.
   - 담을 것: 무엇을 왜 했는지, 결과(그림이 있으면 함께), 쓰는 방법이나 고를 것, 남은 일. `reply`를 늘여 쓴 것이 아니라 나중에 이것만 읽어도 이해되는 글이어야 한다.
   - 비서는 `intro`와 `say` 1~3곳에 나온다. 내용에 맞는 `pose`를 쓰고 서로 다르게 고른다. 본문은 쉬운 존댓말, 비서의 말만 반말. 호칭은 "대장"으로 쓴다(판타지에서는 `intro`와 `say`가 "주군"으로 바뀐다).
