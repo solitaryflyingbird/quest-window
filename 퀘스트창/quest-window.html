@@ -1,0 +1,532 @@
+<title>제미나이쨩 퀘스트 함교</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Orbit&display=swap">
+<style>
+/* Layout: 우주선 창 앞의 비서(왼쪽), 진행 상황과 퀘스트 목록(오른쪽), 아래 대화창에서 브리핑과 설명. 전체 진행률은 보여주지 않음 */
+:root{
+  color-scheme:dark;
+  --bg:#0e1230;--panel:#141a40;--card:#151a42e6;--fg:#eef1fb;--muted:#aeb7dc;--line:#3b4580;
+  --gold:#e2b04a;--onGold:#1a1c33;--teal:#5fd0c3;--warn:#ff9a9e;--hover:#20285e;--foot:#aeb7dc;--field:#0e1230;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--display:"Orbit",var(--body);
+}
+body[data-theme="space"]{--room:url("배경/우주.webp")}
+body[data-theme="fantasy"]{--room:url("배경/판타지.webp")}
+/* 판타지 테마: 성탑 집무실 배경, 양피지 판, 짙은 금색과 청록 */
+body[data-theme="fantasy"]{
+  color-scheme:light;
+  --bg:#2b3a33;--panel:#f4ead0;--card:#fbf5e3;--fg:#2e2218;--muted:#66533a;--line:#c4ab78;
+  --gold:#85560f;--onGold:#fff6dd;--teal:#17635d;--warn:#9c2b1f;--hover:#efe0b9;--foot:#d9dccb;--field:#fffaf0;
+  --display:"Gowun Batang",serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.6 var(--body);word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,dl,dd,ol{margin:0;padding:0}
+ol{list-style:none}
+button,input{font:500 15px/1.3 var(--body);color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.scene{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 28px;padding:24px 24px 0;overflow:hidden;isolation:isolate;
+  background:radial-gradient(circle at 22% 118%,#4e8fd8 0 21%,#2f5fae 26%,#22408a 33%,transparent 33.4%),radial-gradient(ellipse at 70% 10%,#3a3f8c66,transparent 55%),linear-gradient(#0a0d26,#1c2358);
+  clip-path:polygon(28px 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%,0 28px)}
+[data-theme="space"] .scene{background:linear-gradient(90deg,transparent 42%,#10163af0 56%),#141a40 var(--room) 0 40%/cover}
+[data-theme="space"] .scene canvas{display:none}
+[data-theme="fantasy"] .scene{clip-path:none;background:var(--room) 0 40%/cover}
+[data-theme="fantasy"] .scene canvas{display:none}
+[data-theme="fantasy"] .side:not(:empty){background:var(--panel);padding:18px;margin-bottom:42px;align-self:start;border:1px solid var(--line);box-shadow:0 6px 18px #3a240f59}
+[data-theme="fantasy"] h1{font-weight:700}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.themes button{padding:10px 12px;min-height:44px;box-shadow:inset 0 0 0 1px var(--line);text-align:left}
+.themes button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--gold);font-weight:700}
+.foot.muted{color:var(--foot)}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.sec{align-self:end;justify-self:center;width:min(100%,500px)}
+.sec img{display:block;width:100%;height:auto;transform-origin:50% 100%}
+.sec img.pop{animation:pop .32s ease-out}
+@keyframes pop{0%{transform:translateY(8px) scale(.985)}60%{transform:translateY(-4px)}100%{transform:none}}
+.side{display:grid;gap:18px;align-content:start;padding-bottom:36px;min-width:0}
+.prog{display:grid;gap:8px}
+h1{font:400 24px/1.3 var(--display)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:14px}
+.warn{color:var(--warn)}
+.qhead{padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h2{font:600 16px/1.4 var(--body)}
+.link{color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:10px 0;min-height:44px}
+.link:hover{color:var(--fg)}
+.opt{background:var(--panel);padding:12px 14px;display:grid;gap:10px;margin-bottom:8px}
+.step{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.step div{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;box-shadow:inset 0 0 0 1.5px var(--line);font-size:20px}
+.step output{min-width:44px;text-align:center;font-weight:700;font-size:18px}
+.list{display:grid;gap:8px}
+.q{width:100%;text-align:left;background:var(--card);padding:12px 14px;box-shadow:inset 0 0 0 1px var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.q:hover{background:var(--hover)}
+.q[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--gold)}
+.q>span:first-child{min-width:0;display:grid}
+.q b{font-weight:600;font-size:16px;line-height:1.4}
+.tag{flex:none;font-size:13px;font-weight:600;color:var(--gold)}
+.tag.t{color:var(--teal)}
+.talk{position:relative;margin-top:-18px;background:var(--panel);border:2px solid var(--gold);padding:28px 24px 20px;display:grid;gap:16px;min-height:160px}
+.name{position:absolute;top:-19px;left:20px;background:var(--gold);color:var(--onGold);font-weight:700;padding:5px 16px}
+.say{font-size:19px;line-height:1.65;max-width:52em}
+.info{display:grid;gap:14px;max-width:62em}
+.info h3{font:600 17px/1.4 var(--body)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+dt{color:var(--muted);white-space:nowrap}
+.exp{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.exp p{max-width:44em;white-space:pre-line}
+.exp ol{counter-reset:s;display:grid;gap:8px}
+.exp li{counter-increment:s;display:grid;grid-template-columns:28px 1fr}
+.exp li::before{content:counter(s);color:var(--gold);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.btn{background:var(--gold);color:var(--onGold);font-weight:600;padding:12px 18px;min-height:44px;border-radius:4px}
+.btn:hover:not(:disabled){filter:brightness(1.12)}
+.btn.sub{background:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.ask{display:flex;flex-wrap:wrap;gap:8px}
+.ask label{flex:1 1 260px;display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.ask input{width:100%;min-height:44px;background:var(--field);border:1.5px solid var(--line);padding:8px 12px;border-radius:4px;color:var(--fg);font-size:16px}
+.ask .btn{align-self:end}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pics.one{grid-template-columns:minmax(0,1fr)}
+.pic{padding:0;background:#fbfcfe;color:#1a1c33;display:grid;grid-template-rows:1fr auto;text-align:center;font-weight:600}
+.pic img{display:block;width:100%;height:auto;align-self:center}
+.pic span{padding:6px}
+.pic.big{grid-column:1/-1}.pic.big img{width:auto;max-width:100%;max-height:85vh;margin:auto}
+.pics.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pic.bad img{display:none}
+.order{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.order textarea{width:100%;min-height:110px;resize:vertical;background:var(--field);border:1.5px solid var(--line);padding:10px 12px;border-radius:4px;color:var(--fg);font:400 16px/1.6 var(--body)}
+.words{white-space:pre-line;max-width:44em}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.tabs button{color:var(--foot);padding:12px 14px;min-height:44px;border-bottom:3px solid transparent;font-weight:600}
+.tabs button[aria-selected="true"]{color:#fff;border-color:currentColor}
+.tabs .n{font-size:13px;margin-left:6px}
+.log{background:var(--panel);border:2px solid var(--gold);padding:22px 24px;display:grid;gap:18px}
+.log h1{margin-bottom:4px}
+.log h2{margin-bottom:8px}
+.log .q{align-items:flex-start}
+.log .meta{display:flex;flex-wrap:wrap;gap:2px 12px}
+.log .open{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:14px;display:grid;gap:14px}
+.ask .chk,.chk{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-height:36px;font-size:15px;color:var(--fg);cursor:pointer}
+.ask .chk input,.chk input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--gold)}
+.doc{background:var(--panel);border:2px solid var(--gold)}
+.doc .page{padding:24px 24px 40px}
+.dbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 16px 0}
+.shelf{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;background:var(--bg);border-bottom:10px solid var(--gold);padding:18px 10px 0}
+.shelf.all{grid-template-columns:minmax(0,1fr);padding-inline:18px}
+.covers{display:grid;gap:12px;justify-content:start}
+.shelf:not(.all) .covers{justify-content:center}
+.cov{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-rows:1fr auto;padding:12px 10px 0;text-align:left;height:204px;overflow:hidden;min-width:0}
+.cov:hover{background:var(--hover)}
+.cov[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--gold);background:var(--hover)}
+.cov b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.35;font-weight:600}
+.cov small{color:var(--muted);font-size:12px}
+.cov img{width:104px;height:auto;display:block;justify-self:center}
+.turn{width:44px;height:64px;font-size:26px;color:#fff;box-shadow:inset 0 0 0 1.5px var(--foot)}
+.where{grid-column:1/-1;text-align:center;color:var(--foot);font-size:13px;padding-bottom:8px}
+.doc article{max-width:760px;margin:0 auto;display:grid;gap:20px}
+.doc h1{font-size:30px}
+.doc h2{font:700 20px/1.4 var(--body);padding-top:12px}
+.doc p,.doc li{font-size:16px;line-height:1.75}
+.doc p{white-space:pre-line}
+.doc ul,.doc ol{margin:0;padding-left:1.4em;display:grid;gap:6px;list-style:revert}
+.doc .tbl{overflow-x:auto}
+.doc table{border-collapse:collapse;width:100%}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+.doc th{color:var(--muted);font-weight:600}
+.who{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:end;border-bottom:1.5px solid var(--gold)}
+.who.big{grid-template-columns:210px minmax(0,1fr)}
+.who img{display:block;width:100%;height:auto}
+.who div{align-self:center;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;border-radius:12px 12px 12px 0;margin-block:12px}
+.who b{color:var(--gold);font-size:14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{padding:10px 16px;min-height:44px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--gold);font-weight:700}
+.set{display:grid;gap:26px;max-width:640px}
+.set fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;min-width:0}
+.set legend{font:600 17px/1.4 var(--body);padding:0;margin-bottom:8px}
+.set .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.set label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.set input{min-height:44px;background:var(--field);border:1.5px solid var(--line);padding:8px 12px;border-radius:4px;color:var(--fg);font-size:16px;width:100%}
+.set .step{justify-content:flex-start}
+.foot{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;padding-top:12px}
+code{background:var(--field);padding:2px 7px;font:500 14px var(--body)}
+@media (max-width:760px){
+  .stage{display:flex;flex-direction:column}
+  .scene{display:contents}.scene canvas{display:none}
+  /* 좁은 화면: 배경 그림의 창문 쪽만 비서 뒤에 보여준다 */
+  .sec{order:0;width:100%;align-self:stretch;padding-top:26px;background:var(--room) 0 34%/auto max(410px,112vw) no-repeat var(--panel)}
+  .sec img{width:min(78%,290px);margin:0 auto}
+  .talk{order:1;margin-top:0;padding-inline:16px}.say{font-size:17px}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side{order:2;padding-block:22px 8px}[data-theme="fantasy"] .side:not(:empty){margin:14px 0 0;padding-block:18px;align-self:stretch}
+  .acts .btn{flex:1 1 auto}
+}
+@media (max-width:560px){.who,.who.big{grid-template-columns:96px minmax(0,1fr);gap:10px}.doc .page{padding:18px 16px 28px}.cov{height:182px}.cov img{width:88px}.shelf{gap:4px;padding-inline:4px}.doc h1{font-size:25px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="tabs" role="tablist" aria-label="화면">
+    <button role="tab" id="tab-brief" data-tab="brief" aria-controls="stage">브리핑</button>
+    <button role="tab" id="tab-doc" data-tab="doc" aria-controls="doc">문서<span class="n" id="docn"></span></button>
+    <button role="tab" id="tab-log" data-tab="log" aria-controls="log">기록실<span class="n" id="logn"></span></button>
+    <button role="tab" id="tab-set" data-tab="set" aria-controls="set">설정</button>
+  </div>
+  <main class="stage" id="stage" role="tabpanel" aria-labelledby="tab-brief">
+    <div class="scene">
+      <canvas aria-hidden="true"></canvas>
+      <div class="sec"><img id="pose" src="img/idle.webp" data-p="idle" width="627" height="640" alt="제미나이"></div>
+      <div class="side" id="side"></div>
+    </div>
+    <section class="talk" id="talk" aria-label="비서의 말">
+      <span class="name" id="name">제미나이</span>
+      <p class="say" id="say" aria-live="polite">통신 연결하는 중이야. 잠깐만 기다려, 대장.</p>
+      <div id="body" style="display:grid;gap:16px"></div>
+    </section>
+  </main>
+  <section class="doc" id="doc" role="tabpanel" aria-labelledby="tab-doc" hidden></section>
+  <section class="log" id="log" role="tabpanel" aria-labelledby="tab-log" hidden></section>
+  <section class="log" id="set" role="tabpanel" aria-labelledby="tab-set" hidden></section>
+  <footer class="foot muted" id="foot"></footer>
+</div>
+
+<script>
+const POSE=/*POSES*/{};
+const src=(p,look)=>{const t=THEMES[look]?look:theme();return(POSE[t]||{})[p]||`${t==='fantasy'?'img-fantasy':'img'}/${p}.webp`};
+// 테마: 우주(대장) / 판타지(주군). 저장소가 대답하기 전에는 지난번 테마를 쓴다
+const THEMES={space:'우주',fantasy:'판타지'};
+let lastTheme='space';try{lastTheme=localStorage.getItem('theme')||'space'}catch(e){}
+const theme=()=>{const t=ready.state?settings.theme:lastTheme;return THEMES[t]?t:'space'};
+const NAME='제미나이';
+const nameOf=t=>String((settings.names||{})[t]||'').trim()||NAME;
+const myName=()=>nameOf(theme());
+const WORDS=[['통신 연결하는 중이야','전령을 부르는 중이야'],['함장 할 뻔했잖아','성주 할 뻔했잖아'],['저장소가 대답을 안 해','기록 보관소가 대답을 안 해']];
+const tone=v=>{let s=String(v??'');if(theme()==='fantasy'){for(const[a,b]of WORDS)s=s.split(a).join(b);s=s.replace(/대장(?![간정])/g,'주군')}return s};
+const MIN=1,MAX=6,$=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=v=>Array.isArray(v)?v:[];
+const ALT={idle:'여유롭게 웃는',work:'기록하는',error:'당황한',offer:'퀘스트를 보여주는',accept:'윙크하는',done:'활짝 웃는',drop:'입을 가리고 웃는',wait:'볼을 부풀린'};
+let db=null,comments=null,thread=null,offline='',ready={state:false,quests:false,requests:false};
+let now=null,settings={count:3},quests=[],requests=[],docs=[];
+const ui={view:'brief',step:0,id:null,mood:null,ask:'',order:'',big:null,tab:'brief',logId:null,unread:new Set(),wantDoc:false,docId:null,newDoc:false,shelf:false,page:0,arch:'orders',err:'',fresh:new Set(),started:false};
+
+/* ---------- 데이터 ---------- */
+const byId=id=>quests.find(q=>q.id===id);
+const active=()=>quests.find(q=>q.status==='active');
+const open=()=>quests.filter(q=>q.status==='offered'||q.status==='active').sort((a,b)=>(a.rank??99)-(b.rank??99));
+const count=()=>Math.min(MAX,Math.max(MIN,Math.round(Number(settings.count))||3));
+function shown(){
+  const a=active(),list=open();let room=count()-(a&&!a.mine?1:0);
+  return list.filter(q=>q.mine||q===a||room-->0);
+}
+const waiting=(kind,id)=>requests.find(r=>r.status==='waiting'&&r.kind===kind&&(!id||r.quest===id));
+const orders=()=>requests.filter(r=>r.kind==='order'&&true).sort((a,b)=>b.at-a.at);
+const order=()=>requests.find(r=>r.id===ui.id);
+const late=w=>w.status==='waiting'&&!w.sent&&Date.now()-w.at>=15000;
+const allReady=()=>ready.state&&ready.quests&&ready.requests;
+
+// 같은 문서에는 한 번에 하나씩만 저장
+const chain={};
+function save(path,data,mode='update'){
+  const run=()=>mode==='delete'?db.doc(path).delete():db.doc(path)[mode](data);
+  const p=(chain[path]||Promise.resolve()).catch(()=>{}).then(run);
+  chain[path]=p;
+  return p.catch(e=>{ui.err=e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요. 터미널에서 오래된 퀘스트를 정리해 달라고 해 주세요.':'저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.';render();throw e});
+}
+const setQuest=(id,d)=>save('quests/'+id,{...d,updatedAt:Date.now()});
+
+const PHRASE='퀘스트 창 요청 확인해줘';
+// DB에 남기고, 동시에 Claude Code로 보낸다. 전송이 안 돼도 요청은 DB에 남는다.
+function request(kind,quest,text='',about=''){
+  if(kind!=='order'&&waiting(kind,quest&&quest.id))return;
+  const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())).slice(0,8);
+  ui.err='';
+  const wantDoc=kind==='order'&&ui.wantDoc;if(kind==='order')ui.wantDoc=false;
+  const msg=kind==='explain'
+    ?`[퀘스트 창] 자세한 설명 요청\n퀘스트: ${quest.title} (quests/${quest.id})\n${text?'궁금한 점: '+text+'\n':''}요청: requests/${id}`
+    :kind==='order'?`[퀘스트 창] 직접 지시\n${about?`관련: ${about}${quest?` (quests/${quest.id})`:''}\n`:''}지시: ${text}\n${wantDoc?'문서: 필요\n':''}요청: requests/${id}`
+    :`[퀘스트 창] 상황 모아서 새 과제 요청\n${active()?`지금 고른 것: ${active().title} (quests/${active().id})\n`:''}표시 개수: ${count()}개\n요청: requests/${id}`;
+  const sent=comments
+    ?(thread?comments.sendToClaude({threadId:thread,text:msg}):comments.anchorFor($('talk')).then(anchor=>comments.sendToClaude({anchor,text:msg})))
+    :Promise.reject({code:'claude_unavailable'});
+  const stored=save('requests/'+id,{kind,quest:quest?quest.id:null,text,about,count:count(),wantDoc,status:'waiting',sent:false,at:Date.now()},'set');
+  stored.catch(()=>{});
+  sent.then(r=>{thread=r.threadId||thread;return stored.then(()=>save('requests/'+id,{sent:true}))}).catch(e=>{
+    if(e&&(e.code==='reply_limit'||e.code==='not_found'))thread=null;
+    ui.err=e&&e.code==='consent_required'?'댓글 권한을 허용하면 클로드 코드로 바로 전달돼요.':ui.err;
+    render();
+  });
+  return id;
+}
+
+/* ---------- 대사 ---------- */
+function brief(){
+  const l={...((now&&now.lines)||{}),...(theme()==='fantasy'&&now&&now.fantasy||{})},n=shown().length;
+  return[
+    ['idle',l.hello||'왔네, 대장. 하도 안 와서 내가 함장 할 뻔했잖아. 자, 브리핑 시작한다?'],
+    ['work',l.current||(now&&now.current?`지금 하던 건 이거야. ${now.current}. 까먹은 건 아니지?`:'지금 붙잡고 있는 일은 없어. 가볍게 시작하면 돼.')],
+    now&&now.blocked?['error',l.blocked||`근데 문제가 있어. ${now.blocked}. 이거 어떡할 거야!`]:['idle','막힌 곳은 없어. 웬일이래?'],
+    ['offer',n?`그래서 다음 퀘스트 ${n}개 골라 왔어. 마음에 안 들면 새로 던져 줄게. 까다롭긴~`:'골라 둔 퀘스트가 없어. 새로 뽑아 달라고 해 봐.']
+  ][ui.step];
+}
+function scene(){const [p,say]=rawScene();return[p,tone(say)]}
+function rawScene(){
+  if(offline)return['error',offline];
+  if(!allReady())return['idle','통신 연결하는 중이야. 잠깐만 기다려, 대장.'];
+  if(!now&&!quests.length)return['wait','아직 받은 퀘스트가 없어. 터미널에서 클로드 코드한테 퀘스트 뽑아 달라고 해 줘.'];
+  if(ui.mood==='wait')return['wait','대장~? 설마 자? 못 고르겠으면 제일 짧은 거부터 해. 앉아만 있는 것보단 낫잖아.'];
+  if(ui.mood==='drop')return['drop','푸흡, 벌써 도망? 괜찮아, 다른 거 골라.'];
+  if(ui.view==='compose')return['idle','응? 내가 고른 거 말고 따로 시킬 거 있어? 좋아, 말만 해. 클로드 코드한테 그대로 전해 줄게.'];
+  const o=ui.view==='order'&&order();
+  if(o)return o.status==='done'?['done','대장이 시킨 거 끝났대! 결과는 아래 적어 뒀어.']
+    :o.status==='asking'?['offer','클로드 코드가 대장한테 확인할 게 있대. 아래 읽어 봐.']
+    :late(o)?['error','지시는 적어 뒀는데 클로드 코드가 못 들은 것 같아! 터미널에서 한마디만 해 줘.']
+    :['work',o.status==='working'?'지금 하고 있대. 옆에서 감시하는 중이니까 걱정 마.':'접수~ 클로드 코드한테 전하고 있어.'];
+  const q=ui.view==='quest'&&byId(ui.id);
+  if(q){
+    const w=waiting('explain',q.id);
+    if(w)return w.sent||Date.now()-w.at<15000?['work','알았어, 코드 보고 쉽게 풀어서 써 줄게. 재촉하면 더 늦게 준다?']
+      :['error','요청은 적어 뒀는데 클로드 코드가 못 들은 것 같아! 터미널에서 한마디만 해 줘.'];
+    if(ui.mood==='accept')return['accept',q.ok||'오, 그거 하게? 접수~ 첫 동작부터 해 봐.'];
+    if(q.detail)return['offer',q.detail.say||'자, 쉽게 풀어 왔어. 이래도 모르겠다고 하면 진짜 놀린다?'];
+    return q.status==='active'?['work','지금 하는 거 이거지? 보고 있으니까 딴짓하지 마.']:['offer',q.say||'이거? 나쁘지 않은 선택인데. 자세한 건 아래 봐.'];
+  }
+  const ref=waiting('refill');
+  if(ref)return late(ref)?['error','새 과제 달라는 말은 적어 뒀는데 클로드 코드가 못 들은 것 같아! 터미널에서 한마디만 해 줘.']
+    :['work','또 나한테 골라 달라고? 하여간 나 없으면 안 된다니까~ 지금까지 한 거 훑어보고 던져 줄게.'];
+  return brief();
+}
+
+/* ---------- 화면 ---------- */
+const btn=(act,label,sub,dis)=>`<button class="btn ${sub?'sub':''}" id="a-${act}" data-act="${act}" ${dis?'disabled':''}>${label}</button>`;
+function side(){
+  if(!allReady()||offline)return'';
+  const list=shown(),ref=waiting('refill');
+  let h='';
+  if(now)h+=`<div class="prog"><h1>${esc(now.game)}</h1>${now.current?`<p>지금: ${esc(now.current)}</p>`:''}<p>막힌 곳: ${now.blocked?`<span class="warn">${esc(now.blocked)}</span>`:'없음'}</p></div>`;
+  h+=`<div><div class="qhead"><h2>다음 퀘스트</h2></div>`;
+  if(requests.some(r=>r.kind==='order'&&r.status==='working'))h+='<p class="muted" style="padding-bottom:8px">새 지시에 맞춰 퀘스트를 다시 고르는 중이에요.</p>';
+  h+=`<ol class="list">${list.map(q=>{
+    const tag=waiting('explain',q.id)?'<span class="tag t">설명 준비 중</span>':ui.fresh.has(q.id)?'<span class="tag t">새 설명</span>':q.status==='active'?'<span class="tag">진행 중</span>':'';
+    return`<li><button class="q" id="q-${esc(q.id)}" data-q="${esc(q.id)}" aria-pressed="${ui.view==='quest'&&ui.id===q.id}"><span><b>${esc(q.title)}</b><span class="muted">${q.mine?'내가 만든 퀘스트':esc(q.size)+'분'+(q.stage?', '+esc(q.stage):'')}</span></span>${tag}</button></li>`}).join('')}</ol>`;
+  h+=`<div style="padding-top:10px">${btn('compose','직접 지시하기',true)}</div>`;
+  if(ref)h+=`<p class="muted" style="padding-top:10px">${ref.sent?'새 퀘스트를 고르는 중이에요.':`요청을 적어 뒀어요. 바로 시작하지 않으면 터미널에 <code>${PHRASE}</code>라고 입력하세요.`} <button class="link" id="a-cancelref" data-act="cancelref">요청 취소</button></p>`;
+  else h+=`<div style="padding-top:10px">${btn('refill','새 과제 던져 줘',true)}</div>`;
+  return h+'</div>';
+}
+const TAG={waiting:'전달 중',working:'하는 중',asking:'확인 필요',done:'완료',cancelled:'취소'};
+const day=t=>new Date(t).toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
+const sortedDocs=()=>[...docs].sort((a,b)=>b.at-a.at);
+// 문서의 look이 정해져 있으면 테마와 상관없이 그 모습으로 나온다
+let look='';
+const who=(pose,text,big)=>`<div class="who ${big?'big':''}"><img data-look="${esc(look)}" data-pose="${ALT[pose]?pose:'idle'}" width="627" height="640" alt="${ALT[pose]||ALT.idle} ${esc(myName())}"><div><b>${esc(myName())}</b><p>${esc(tone(text))}</p></div></div>`;
+const BLOCK={
+  say:b=>who(b.pose,b.text),h:b=>`<h2>${esc(b.text)}</h2>`,p:b=>`<p>${esc(b.text)}</p>`,
+  list:b=>{const t=b.ordered?'ol':'ul';return`<${t}>${arr(b.items).map(x=>`<li>${esc(x)}</li>`).join('')}</${t}>`},
+  images:b=>pics(b.images),
+  table:b=>`<div class="tbl"><table><thead><tr>${arr(b.head).map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${arr(b.rows).map(w=>`<tr>${arr(w&&w.cells).map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+};
+const perPage=()=>innerWidth<=560?2:Math.max(2,Math.floor((Math.min(innerWidth-32,1120)-130)/170));
+function docView(){
+  const l=sortedDocs(),d=l.find(x=>x.id===ui.docId)||l[0];
+  if(!d)return`<div class="page"><article>${who('idle','아직 문서가 없어, 대장. 나한테 일을 시킬 때 "문서로도 정리해 줘"를 체크하면 여기에 써 둘게.',true)}</article></div>`;
+  const old=d!==l[0];look=THEMES[d.look]?d.look:'';
+  const per=perPage(),pages=Math.ceil(l.length/per),at=Math.min(ui.page,pages-1);
+  const bar=l.length>1?`<div class="dbar">${old?btn('lastdoc','최신 문서 보기',true):''}${btn('shelf',ui.shelf?'책장 닫기':'지난 문서 보기',true)}</div>`:'';
+  const shelf=ui.shelf&&l.length>1?`<div class="shelf ${pages>1?'':'all'}" role="group" aria-label="문서 책장">
+    ${pages>1?`<button class="turn" id="a-newer" data-act="newer" aria-label="더 최근 문서" ${at===0?'disabled':''}>‹</button>`:''}
+    <div class="covers" style="grid-template-columns:repeat(${per},minmax(0,${innerWidth<=560?'1fr':'158px'}))">${l.slice(at*per,at*per+per).map(x=>`<button class="cov" id="c-${esc(x.id)}" data-doc="${esc(x.id)}" aria-pressed="${x===d}"><span><b>${esc(x.title)}</b><small>${esc(day(x.at))}</small></span><img data-look="${esc(x.look||'')}" data-pose="${ALT[x.pose]?x.pose:'idle'}" width="627" height="640" alt=""></button>`).join('')}</div>
+    ${pages>1?`<button class="turn" id="a-older" data-act="older" aria-label="더 오래된 문서" ${at===pages-1?'disabled':''}>›</button><p class="where num">${at+1} / ${pages}</p>`:''}</div>`:'';
+  return`${shelf}${bar}<div class="page"><article><header><h1>${esc(d.title)}</h1><p class="muted">${esc(day(d.at))} ${esc(new Date(d.at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}))}${old?', 지난 문서':''}</p></header>
+    ${d.intro?who(d.pose||'offer',d.intro,true):''}${arr(d.blocks).map(b=>b&&BLOCK[b.type]?BLOCK[b.type](b):'').join('')}</article></div>`;
+}
+function setView(){
+  if(!ready.state)return'<p>설정을 불러오는 중이에요.</p>';
+  const short=count()-open().filter(q=>!q.mine).length;
+  return`<div><h1>설정</h1><p class="muted">바꾸면 바로 저장돼요.</p></div><div class="set">
+  <fieldset><legend>테마</legend><div class="themes">${Object.entries(THEMES).map(([k,v])=>`<button id="t-${k}" data-theme-pick="${k}" aria-pressed="${theme()===k}">${v}</button>`).join('')}</div></fieldset>
+  <fieldset><legend>비서 이름</legend><div class="two">${Object.entries(THEMES).map(([k,v])=>`<label for="nm-${k}">${v}에서 쓰는 이름<input id="nm-${k}" data-name="${k}" maxlength="12" autocomplete="off" placeholder="${NAME}" value="${esc((settings.names||{})[k]||'')}"></label>`).join('')}</div><p class="muted">비워 두면 ${NAME}로 나와요.</p></fieldset>
+  <fieldset><legend>다음 퀘스트 개수</legend><div class="step"><div><button id="a-less" data-act="less" aria-label="하나 줄이기" ${count()<=MIN?'disabled':''}>−</button><output class="num">${count()}개</output><button id="a-more" data-act="more" aria-label="하나 늘리기" ${count()>=MAX?'disabled':''}>+</button></div></div>
+  <p class="muted">${short>0&&allReady()?`지금 준비된 퀘스트가 ${short}개 모자라요. 브리핑 탭에서 새 과제를 받으면 채워져요.`:'줄이면 급하지 않은 것부터 숨겨요. 직접 만든 퀘스트는 세지 않아요.'}</p></fieldset></div>`;
+}
+function log(){
+  if(!allReady())return'<p>기록을 불러오는 중이에요.</p>';
+  const old=sortedDocs().slice(1),head=`<div><h1>기록실</h1></div><div class="seg"><button id="g-orders" data-arch="orders" aria-pressed="${ui.arch==='orders'}">지시 기록</button><button id="g-docs" data-arch="docs" aria-pressed="${ui.arch==='docs'}">지난 문서 ${old.length}</button></div>`;
+  if(ui.arch==='docs')return head+(old.length?`<ol class="list">${old.map(x=>`<li><button class="q" id="d-${esc(x.id)}" data-doc="${esc(x.id)}"><span><b>${esc(x.title)}</b><span class="muted">${esc(day(x.at))}${x.summary?', '+esc(x.summary):''}</span></span><span class="tag t">열기</span></button></li>`).join('')}</ol>`:'<p>지난 문서가 아직 없어요. 새 문서가 나오면 이전 문서가 여기에도 남아요.</p>');
+  const l=orders().slice(0,200);
+  let h=head+'<p class="muted">창과 터미널에서 내린 지시와 결과예요. 최근 것부터 보여요.</p>',d='';
+  if(!l.length)return h+'<p>아직 내린 지시가 없어요. 브리핑에서 답하거나 직접 지시하면 여기에 남아요.</p>';
+  for(const o of l){
+    if(day(o.at)!==d){h+=(d?'</ol></div>':'')+`<div><h2>${esc(d=day(o.at))}</h2><ol class="list">`}
+    const on=ui.logId===o.id,time=new Date(o.at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}),t=String(o.text),short=t.split('\n')[0];
+    h+=`<li><button class="q" id="l-${esc(o.id)}" data-log="${esc(o.id)}" aria-expanded="${on}"><span><b>${esc(short.length>90?short.slice(0,89)+'…':short)}</b><span class="muted meta"><span class="num">${esc(time)}</span><span>${o.source==='terminal'?'터미널':'퀘스트 창'}</span>${o.about?`<span>${esc(o.quest?o.about:'브리핑에 답함')}</span>`:''}</span></span><span class="tag ${o.status==='done'?'t':''}">${ui.unread.has(o.id)?'새 결과':late(o)?'전달 안 됨':TAG[o.status]||''}</span></button>`;
+    if(on)h+=`<div class="open">${t!==short||t.length>90?`<p class="words">${esc(t)}</p>`:''}${o.reply?`<p class="words">${esc(tone(o.reply))}</p>`:`<p class="muted">${o.status==='cancelled'?'취소한 지시예요.':'아직 결과가 없어요.'}</p>`}${docBtn(o)}${pics(o.images)}${late(o)?`<p class="muted">터미널에 <code>${PHRASE}</code>라고 입력하면 이어서 처리해요.</p>`:''}</div>`;
+    h+='</li>';
+  }
+  return h+'</ol></div>';
+}
+const docBtn=o=>o.doc&&docs.some(d=>d.id===o.doc)?`<div><button class="btn sub" id="od-${esc(o.id)}" data-doc="${esc(o.doc)}">문서 보기</button></div>`:o.wantDoc&&['waiting','working'].includes(o.status)?'<p class="muted">끝나면 문서로도 정리해 둘게요.</p>':'';
+function pics(l){
+  l=arr(l).filter(x=>x&&/^(https:\/\/|\/_blob\/|img\/)/.test(x.url));
+  return l.length?`<div class="pics ${l.length===1?'one':l.some(x=>x.wide)?'wide':''}">${l.map((x,i)=>`<button class="pic ${ui.big===x.url?'big':''}" id="p-${esc(String(x.url).slice(-14))}" data-pic="${esc(x.url)}" aria-label="${esc(x.alt||x.label)}, ${ui.big===x.url?'작게 보기':'크게 보기'}"><img src="${esc(x.url)}" alt="${esc(x.alt||x.label)}"><span>${esc(x.label)}</span></button>`).join('')}</div>`:'';
+}
+document.addEventListener('error',e=>{const b=e.target.closest&&e.target.closest('.pic');if(b){b.classList.add('bad');b.querySelector('span').textContent='그림을 불러오지 못했어요. 눌러서 다시 시도하세요.'}},true);
+const chk=()=>`<label class="chk" for="wantDoc"><input type="checkbox" id="wantDoc"> 문서로도 정리해 줘</label>`;
+const answer=(label,hint)=>`<form class="ask" id="askForm"><label for="ask">${label}<input id="ask" maxlength="600" autocomplete="off" placeholder="${hint}"></label>${btn('ask','보내기',true)}${chk()}</form>`;
+function body(){
+  if(offline||!allReady())return'';
+  const err=ui.err?`<p class="warn">${esc(ui.err)}</p>`:'';
+  if(ui.view==='compose')return err+`<div class="order"><label for="order">시킬 일이나 만들고 싶은 퀘스트</label><textarea id="order" maxlength="1200" placeholder="예: 어제 하던 일 정리해서 다음 할 일 골라 줘"></textarea></div>${chk()}
+    <p class="muted">클로드 코드에 시키면 바로 작업을 시작해요. 내 퀘스트로 추가하면 목록에만 올라가요.</p>
+    <div class="acts">${btn('again','그만둘래',true)}${btn('orderquest','내 퀘스트로 추가',true)}${btn('ordersend','클로드 코드에 시키기')}</div>`;
+  const o=ui.view==='order'&&order();
+  if(o)return err+`<div class="info"><h3>내 지시</h3>${o.about?`<p class="muted">${o.quest?'퀘스트':'브리핑'}에 답한 말: ${esc(o.about)}</p>`:''}<p class="words">${esc(o.text)}</p>${o.reply?`<div class="exp"><p>${esc(tone(o.reply))}</p>${pics(o.images)}</div>`:''}${docBtn(o)}${late(o)?`<p class="muted">터미널에 <code>${PHRASE}</code>라고 입력하면 이어서 처리해요.</p>`:''}</div>
+    <div class="acts">${o.status==='waiting'?btn('ordercancel','지시 취소',true):o.status==='done'?btn('openlog','기록실에서 보기',true):''}${btn('compose','다른 것도 시킬래',o.status==='done')}${o.status==='done'?btn('again','새 브리핑 듣기'):''}</div>`;
+  const q=ui.view==='quest'&&byId(ui.id);
+  if(!q||ui.mood==='drop'){
+    if(!now&&!quests.length)return err;
+    const more=ui.view==='brief'&&ui.step<3&&!ui.mood;
+    return err+answer('이 브리핑에 답하기','예: 그건 됐고 이것부터 하자')+`<div class="acts">${more?btn('skip','건너뛰기',true)+btn('next',['응, 시작해','다음','그래서 뭐 해?'][ui.step]):btn('again','브리핑 다시 듣기',true)}</div>`;
+  }
+  const w=waiting('explain',q.id),d=q.detail,slow=w&&late(w);
+  let h=`<div class="info"><h3>${esc(q.title)}</h3>${q.text?`<p class="words">${esc(q.text)}</p>`:''}<dl>${[['이유',q.why],['첫 동작',q.first],['끝나면',q.done]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>${pics(q.images)}`;
+  if(d)h+=`<div class="exp">${d.question?`<p class="muted">궁금한 점: ${esc(d.question)}</p>`:''}<p>${esc(tone(d.text))}</p>${arr(d.steps).length?`<ol>${arr(d.steps).map(s=>`<li><span>${esc(tone(s))}</span></li>`).join('')}</ol>`:''}${d.tip?`<p><strong>막히면</strong> ${esc(tone(d.tip))}</p>`:''}</div>`;
+  if(w)h+=`<p class="muted">${slow?`터미널에 <code>${PHRASE}</code>라고 입력하면 이어서 설명을 써요.`:'설명이 준비되면 여기에 바로 나타나요.'} <button class="link" id="a-cancel" data-act="cancel">요청 취소</button></p>`;
+  h+=answer('이 퀘스트에 답하기','예: 이걸로 정했어, 이건 왜 필요해?');
+  h+='</div>'+err;
+  const a=q.status==='active';
+  return h+`<div class="acts">${a?btn('drop','다른 거 할래',true):btn('dismiss','이건 빼 줘',true)}${!d&&!w?btn('explain','자세히 설명해줘',true):''}${a?btn('toss','다음 과제 줘',false,!!waiting('refill')):btn('pick','이걸로 할게')}</div>`;
+}
+let composing=false,dirty=false,last={};
+function put(id,html){
+  if(last[id]===html)return;last[id]=html;
+  const f=document.activeElement,el=$(id),had=f&&el.contains(f)?f.id:null,sel=had&&'selectionStart'in f&&f.selectionStart!=null?[f.selectionStart,f.selectionEnd]:null;
+  el.innerHTML=html;
+  for(const k of['ask','order'])if($(k)&&el.contains($(k)))$(k).value=ui[k];
+  if($('wantDoc')&&el.contains($('wantDoc')))$('wantDoc').checked=ui.wantDoc;
+  if(had){const t=$(had)||$('body').querySelector('.acts .btn:last-child');if(t){t.focus({preventScroll:true});if(sel&&t.setSelectionRange)t.setSelectionRange(...sel)}}
+}
+let idle;const loaded=new Set();
+function render(){
+  if(composing){dirty=true;return}
+  const [p,say]=scene(),img=$('pose');
+  const th=theme(),key=th==='space'?p:th+p;
+  document.body.dataset.theme=th;$('name').textContent=myName();
+  if(ready.state)try{localStorage.setItem('theme',th)}catch(e){}
+  if(img.dataset.p!==key){img.dataset.p=key;img.src=src(p);img.alt=ALT[p]+' '+myName();img.classList.remove('pop');void img.offsetWidth;img.classList.add('pop')}
+  if($('say').textContent!==say)$('say').textContent=say;
+  $('stage').hidden=ui.tab!=='brief';$('doc').hidden=ui.tab!=='doc';$('log').hidden=ui.tab!=='log';$('set').hidden=ui.tab!=='set';
+  if(ui.tab==='doc'&&!ui.docId)ui.newDoc=false;
+  $('docn').textContent=ui.newDoc?'새 문서':'';
+  document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===ui.tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  const busy=orders().filter(o=>['waiting','working','asking'].includes(o.status)).length;
+  $('logn').textContent=ui.unread.size?`새 결과 ${ui.unread.size}`:busy?`진행 중 ${busy}`:'';
+  if(ui.tab==='set')put('set',setView());
+  else if(ui.tab==='log')put('log',log());
+  else if(ui.tab==='doc'){put('doc',docView());$('doc').querySelectorAll('[data-pose]').forEach(i=>{const k=th+i.dataset.pose;if(i.dataset.k!==k){i.dataset.k=k;i.src=src(i.dataset.pose,i.dataset.look)}})}
+  else{put('side',side());put('body',body())}
+  const u=now&&now.updatedAt?new Date(now.updatedAt).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  put('foot',now?`<span>${now.sample?'지금은 예시 프로젝트예요.':''}</span><span>마지막 업데이트: ${esc(u)}</span>`:'');
+  stars();
+  Object.keys(ALT).forEach(k=>{const u=src(k);if(!loaded.has(u)&&!u.startsWith('data:')){loaded.add(u);new Image().src=u}});
+  clearTimeout(idle);
+  if(allReady()&&ui.view==='brief'&&ui.step===3&&!ui.mood&&open().length)idle=setTimeout(()=>{ui.mood='wait';render()},45000);
+}
+
+/* ---------- 동작 ---------- */
+const quiet=p=>p.catch(()=>{});
+const act={
+  next(){ui.step++},skip(){ui.step=3},again(){Object.assign(ui,{view:'brief',step:0,mood:null})},
+  less(){setCount(count()-1)},more(){setCount(count()+1)},
+  explain(q){request('explain',q)},
+  ask(q){const t=ui.ask.trim();if(!t){$('ask').focus();return}const on=ui.view==='quest'&&q;
+    Object.assign(ui,{id:request('order',on?q:null,t,on?q.title:scene()[1]),view:'order',ask:'',mood:null})},
+  compose(){Object.assign(ui,{view:'compose',mood:null});setTimeout(()=>$('order')&&$('order').focus())},
+  ordersend(){const t=ui.order.trim();if(!t){$('order').focus();return}Object.assign(ui,{view:'order',id:request('order',null,t),order:'',mood:null})},
+  orderquest(){const t=ui.order.trim();if(!t){$('order').focus();return}
+    const id='my-'+Date.now().toString(36),line=t.split('\n')[0],title=line.length>60?line.slice(0,59)+'…':line;
+    quiet(save('quests/'+id,{title,text:title===t?'':t,mine:true,rank:0,status:'offered',say:'대장이 직접 만든 거네? 웬일로 의욕이 넘쳐?',ok:'오, 자기가 정한 건 자기가 끝내는 거다? 지켜볼게~',updatedAt:Date.now()},'set'));
+    Object.assign(ui,{view:'quest',id,order:'',mood:null})},
+  ordercancel(){quiet(save('requests/'+ui.id,{status:'cancelled'}));Object.assign(ui,{view:'brief',step:3,mood:null})},
+  lastdoc(){ui.docId=null;ui.page=0},
+  shelf(){ui.shelf=!ui.shelf;if(ui.shelf){const i=sortedDocs().findIndex(x=>x.id===ui.docId);ui.page=Math.floor(Math.max(0,i)/perPage())}},
+  newer(){ui.page=Math.max(0,ui.page-1)},older(){ui.page++},
+  openlog(){ui.tab='log';ui.arch='orders';ui.logId=ui.id;ui.unread.delete(ui.id);Object.assign(ui,{view:'brief',step:3,mood:null})},
+  refill(){request('refill',null);Object.assign(ui,{view:'brief',step:3,mood:null})},toss(){act.refill()},
+  cancel(q){const w=waiting('explain',q.id);if(w)quiet(save('requests/'+w.id,{status:'cancelled'}))},
+  cancelref(){const w=waiting('refill');if(w)quiet(save('requests/'+w.id,{status:'cancelled'}))},
+  pick(q){const a=active();if(a&&a.id!==q.id)quiet(setQuest(a.id,{status:'offered'}));quiet(setQuest(q.id,{status:'active'}));ui.mood='accept'},
+  drop(q){quiet(setQuest(q.id,{status:'offered'}));Object.assign(ui,{view:'brief',step:3,mood:'drop'})},
+  dismiss(q){quiet(setQuest(q.id,{status:'dropped'}));Object.assign(ui,{view:'brief',step:3,mood:'drop'})}
+};
+function setCount(n){settings={...settings,count:Math.min(MAX,Math.max(MIN,n))};saveSettings()}
+function saveSettings(){const d={count:count()};if(settings.theme)d.theme=settings.theme;if(settings.names)d.names=settings.names;quiet(save('state/settings',d,'set'))}
+function run(name){ui.err='';act[name](byId(ui.id));render()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.q){Object.assign(ui,{view:'quest',id:b.dataset.q,mood:null,err:'',ask:''});ui.fresh.delete(ui.id);render();
+    if(innerWidth<=760)$('talk').scrollIntoView({block:'start',behavior:'smooth'})}
+  else if(b.dataset.tab){ui.tab=b.dataset.tab;if(ui.tab==='doc'){ui.docId=null;ui.shelf=false;ui.page=0}ui.big=null;render()}
+  else if(b.dataset.arch){ui.arch=b.dataset.arch;render()}
+  else if(b.dataset.doc){ui.tab='doc';ui.docId=b.dataset.doc;ui.big=null;const l=sortedDocs()[0];if(l&&l.id===ui.docId)ui.docId=null;render();scrollTo(0,0)}
+  else if(b.dataset.log){const id=b.dataset.log;ui.logId=ui.logId===id?null:id;ui.big=null;ui.unread.delete(id);render()}
+  else if(b.dataset.themePick){settings={...settings,theme:b.dataset.themePick};saveSettings();render()}
+  else if(b.dataset.pic){if(b.classList.contains('bad')){const i=b.querySelector('img'),u=i.src;b.classList.remove('bad');i.src='';i.src=u;b.querySelector('span').textContent='';last.body=last.log=last.doc=null}else{ui.big=ui.big===b.dataset.pic?null:b.dataset.pic;render()}}
+  else if(b.dataset.act){e.preventDefault();run(b.dataset.act)}
+});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const t=['brief','doc','log','set'];ui.tab=t[(t.indexOf(ui.tab)+(e.key==='ArrowRight'?1:3))%4];render();$('tab-'+ui.tab).focus()});
+document.addEventListener('submit',e=>{e.preventDefault();run('ask')});
+document.addEventListener('input',e=>{if(e.target.id in ui)ui[e.target.id]=e.target.type==='checkbox'?e.target.checked:e.target.value});
+document.addEventListener('change',e=>{
+  const k=e.target.dataset.name;if(!k)return;
+  const names={...(settings.names||{})},v=e.target.value.trim();
+  if(v)names[k]=v;else delete names[k];
+  settings={...settings,names};saveSettings();render();
+});
+document.addEventListener('compositionstart',()=>{composing=true});
+document.addEventListener('compositionend',()=>{composing=false;setTimeout(()=>{if(dirty&&!composing){dirty=false;render()}})});
+
+let starSize='';
+function stars(){
+  const c=document.querySelector('canvas'),w=c.clientWidth*2,h=c.clientHeight*2;
+  if(!w||starSize===w+'x'+h)return;starSize=w+'x'+h;c.width=w;c.height=h;
+  const g=c.getContext('2d');let n=7;const r=()=>(n=n*16807%2147483647)/2147483647;
+  for(let i=0;i<170;i++){g.globalAlpha=.25+r()*.65;g.fillStyle=r()>.85?'#ffd98a':'#dfe7ff';g.beginPath();g.arc(r()*w,r()*h*.8,.8+r()*1.9,0,7);g.fill()}
+}
+addEventListener('resize',()=>{stars();if(ui.tab==='doc')render()});
+
+/* ---------- 연결 ---------- */
+function start(){
+  if(ui.started||!allReady())return;ui.started=true;
+  const a=active();if(a)Object.assign(ui,{view:'quest',id:a.id});
+}
+async function connect(){
+  const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  use('comments').then(c=>{comments=c});
+  const slow=setTimeout(()=>{if(!allReady()){offline='저장소가 대답을 안 해! 인터넷 연결을 확인하고 조금만 기다려 줘.';render()}},10000);
+  db=await use('db');
+  if(!db){clearTimeout(slow);offline='저장소에 연결할 수가 없어! claude.ai에 로그인한 상태로 다시 열어 줘.';render();return}
+  const fail=()=>{clearTimeout(slow);offline='저장소 연결이 끊겼어! 페이지를 새로 열어 줘.';render()};
+  const sub=(name,fn)=>db.collection(name).onSnapshot(s=>{
+    fn(s.docs.map(d=>({...d.data(),id:d.id})));
+    if(!s.metadata.fromCache){ready[name]=true;if(allReady()){clearTimeout(slow);offline='';start()}}
+    render();
+  },fail);
+  sub('state',l=>{const old=now;now=l.find(x=>x.id==='now')||null;
+    // 새 지시로 브리핑이 바뀌면 처음부터 다시 들려준다
+    if(ui.started&&old&&now&&old.updatedAt!==now.updatedAt&&ui.view==='brief')Object.assign(ui,{step:0,mood:null});
+    settings=l.find(x=>x.id==='settings')||{count:3}});
+  sub('quests',l=>{
+    if(ui.started)l.forEach(q=>{const o=byId(q.id);if(q.detail&&(!o||!o.detail||o.detail.updatedAt!==q.detail.updatedAt)&&!(ui.view==='quest'&&ui.id===q.id))ui.fresh.add(q.id)});
+    quests=l});
+  sub('docs',l=>{if(ready.docs&&l.some(d=>!docs.some(x=>x.id===d.id)))ui.newDoc=true;docs=l});
+  sub('requests',l=>{
+    if(ui.started)l.forEach(o=>{const w=requests.find(x=>x.id===o.id);
+      if(o.kind==='order'&&o.source!=='terminal'&&['done','asking'].includes(o.status)&&w&&w.status!==o.status&&!(ui.tab==='brief'&&ui.view==='order'&&ui.id===o.id))ui.unread.add(o.id)});
+    requests=l});
+}
+setInterval(()=>{if(requests.some(r=>r.status==='waiting'&&!r.sent))render()},5000);
+render();connect();
+</script>
