@@ -152,6 +152,9 @@ dt{color:var(--muted);white-space:nowrap}
 .set input{min-height:44px;background:var(--field);border:1.5px solid var(--line);padding:8px 12px;border-radius:4px;color:var(--fg);font-size:16px;width:100%}
 .set textarea{width:100%;min-height:132px;resize:vertical;background:var(--field);border:1.5px solid var(--line);padding:10px 12px;border-radius:4px;color:var(--fg);font:400 16px/1.6 var(--body)}
 .set .step{justify-content:flex-start}
+.ask #a-ask{min-height:52px;min-width:132px;padding-inline:30px;font-size:18px;font-weight:700}
+.ask #ask{min-height:52px}
+@media (max-width:560px){.ask #a-ask{width:100%}}
 .foot{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;padding-top:12px}
 code{background:var(--field);padding:2px 7px;font:500 14px var(--body)}
 @media (max-width:760px){
@@ -378,7 +381,7 @@ function pics(l){
 }
 document.addEventListener('error',e=>{const b=e.target.closest&&e.target.closest('.pic');if(b){b.classList.add('bad');b.querySelector('span').textContent='그림을 불러오지 못했어요. 눌러서 다시 시도하세요.'}},true);
 const chk=()=>`<label class="chk" for="wantDoc"><input type="checkbox" id="wantDoc"> 문서로도 정리해 줘</label>`;
-const answer=(label,hint)=>`<form class="ask" id="askForm"><label for="ask">${label}<input id="ask" maxlength="600" autocomplete="off" placeholder="${hint}"></label>${btn('ask','보내기',true)}${chk()}</form>`;
+const answer=(label,hint)=>`<form class="ask" id="askForm"><label for="ask">${label}<input id="ask" maxlength="600" autocomplete="off" placeholder="${hint}"></label>${btn('ask','보내기')}${chk()}</form>`;
 function body(){
   if(offline||!allReady())return'';
   const err=ui.err?`<p class="warn">${esc(ui.err)}</p>`:'';
@@ -401,7 +404,7 @@ function body(){
   h+=answer('이 퀘스트에 답하기','예: 이걸로 정했어, 이건 왜 필요해?');
   h+='</div>'+err;
   const a=q.status==='active';
-  return h+`<div class="acts">${a?btn('drop','다른 거 할래',true):btn('dismiss','이건 빼 줘',true)}${!d&&!w?btn('explain','자세히 설명해줘',true):''}${a?btn('toss','다음 과제 줘',false,!!waiting('refill')):btn('pick','이걸로 할게')}</div>`;
+  return h+`<div class="acts">${a?btn('drop','다른 거 할래',true):btn('dismiss','이건 빼 줘',true)}${!d&&!w?btn('explain','자세히 설명해줘',true):''}${a?btn('toss','다음 과제 줘',true,!!waiting('refill')):btn('pick','이걸로 할게',true)}</div>`;
 }
 let composing=false,dirty=false,last={};
 function put(id,html){
